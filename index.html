@@ -19,7 +19,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .blue{background:var(--blue)}.red{background:#c0392b}
 select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
-label span{display:block;font-size:14px;color:var(--dim);margin-bottom:3px}
+label span,#affL{display:block;font-size:14px;color:var(--dim);margin-bottom:3px}
 h1{font-size:24px;line-height:1.2;margin:0;font-weight:700}h2{font-size:18px;margin:0;font-weight:700}p{margin:0}
 .dim{color:var(--dim);font-size:14px}
 header{background:var(--panel);box-shadow:var(--sh);padding:14px 0;margin-bottom:4px}
@@ -77,6 +77,10 @@ dialog::backdrop{background:rgba(8,14,20,.75)}
 .why{margin:14px 0;padding:0;list-style:none;display:grid;gap:6px}.why li{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:15px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.chk input{width:22px;height:22px;flex:none}
 summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:-6px 0}summary::-webkit-details-marker{display:none}#fOn{margin-left:auto;margin-right:12px}details[open]>summary .chev{transform:rotate(90deg)}
+.aff{position:relative}#affB{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);box-shadow:none;padding:0 8px;font-weight:inherit;text-align:left;white-space:nowrap}
+#affB b{flex:1;font-weight:inherit;overflow:hidden;text-overflow:ellipsis}#affB svg{flex:none}.aff img,#affM i{width:22px;height:22px;object-fit:contain;flex:none}
+#affM{position:absolute;right:0;top:calc(100% + 4px);z-index:6;width:max(100%,230px);max-height:310px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+#affM:focus-visible{outline:none}#affM li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:6px;cursor:pointer}#affM li.on{background:var(--btn)}#affM li[aria-selected=true]{background:var(--blue);font-weight:700}#affM li.on[aria-selected=true]{outline:2px solid #fff;outline-offset:-2px}
 [hidden]{display:none!important}
 #tray .row>*{flex:1 1 auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -90,7 +94,7 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
   <summary><h2>Filters</h2><span class="dim" id="fOn"></span><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary>
   <div class="filters">
    <label><span>Section</span><select id="fSec"><option value="">All sections</option></select></label>
-   <label><span>Affix</span><select id="fAff"><option value="">Any affix</option></select></label>
+   <div class="aff"><span id="affL">Affix</span><button id="affB" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="affL affB"></button><ul id="affM" role="listbox" tabindex="-1" aria-labelledby="affL" hidden></ul><select id="fAff" hidden><option value="">Any affix</option></select></div>
    <label><span>Affix rank</span><select id="fRank"><option value="">Any rank</option><option value="1-1">Rank 1 only</option><option value="1-2">Rank 2 or lower</option><option value="2-3">Rank 2 or higher</option><option value="3-3">Rank 3</option></select></label>
    <label><span>Stat tier</span><select id="fTier"><option value="">Any tier</option></select></label>
    <label><span>Show</span><select id="fShow"><option value="">Everything</option><option value="free">Eligible</option><option value="prot">Protected</option><option value="sel">Selected</option></select></label>
@@ -154,7 +158,7 @@ const attrs=g=>`<div class="at"><div>${statIc(g.s)}${g.s}: <b class="r${g.tier}"
 const toast=m=>{$('toast').textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3500)};
 function draw(){
  const foc=document.activeElement?.id;calcBest();const f=filt(),on=active(f),M=G.filter(g=>match(g,f)),E=M.filter(eligible),todo=E.filter(g=>!sel.has(g.id));
- $('gems').textContent=fmt(gems);const used=Object.values(f).filter(Boolean).length;$('fOn').textContent=used?`${used} active`:'';
+ $('gems').textContent=fmt(gems);$('affB').innerHTML=`${f.a?`<img src="${ICONS[f.a]}" alt="">`:''}<b>${f.a||'Any affix'}</b><svg width="11" height="8" viewBox="0 0 11 8" aria-hidden="true"><path d="m1 1 4.5 5L10 1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;const used=Object.values(f).filter(Boolean).length;$('fOn').textContent=used?`${used} active`:'';
  $('fInfo').innerHTML=on?`<b>${pl(M.length,'glyph')} shown.</b> <span class="dim">${fmt(M.length-E.length)} protected. Filtering never selects.</span>`:`<b>${pl(G.length,'glyph')} stored.</b> <span class="dim">Set a filter to find glyphs. It only changes what you see.</span>`;
  $('selAll').textContent=!on?'Select all matches':E.length&&!todo.length?'All eligible matches selected':`Select all ${pl(E.length,'eligible match').replace('matchs','matches')}`;
  $('selAll').disabled=!on||!todo.length;$('clearF').disabled=!on;
@@ -198,6 +202,22 @@ $('fAff').insertAdjacentHTML('beforeend',AFF.map(s=>`<option>${s}</option>`).joi
 $('key').innerHTML=[['lock','Locked'],['eq','Equipped'],['load','In a loadout'],['best','Best copy']].map(([k,n])=>`<span>${BADGE[k]}${n}</span>`).join('');
 const byId=i=>G.find(g=>g.id===+i);
 for(const i of['fSec','fAff','fRank','fTier','fShow','auto'])$(i).onchange=()=>{const s=$('fSec').value;if(i==='fSec'&&s)open[s]=true;draw()};
+const affOpts=['',...AFF],affM=$('affM');let affAt=0,affKey='',affT=0;
+$('affM').innerHTML=affOpts.map((a,i)=>`<li role="option" id="aff${i}" data-i="${i}">${a?`<img src="${ICONS[a]}" alt="">`:'<i></i>'}${a||'Any affix'}</li>`).join('');
+const affMove=i=>{affAt=Math.max(0,Math.min(affOpts.length-1,i));[...affM.children].forEach((l,n)=>l.classList.toggle('on',n===affAt));affM.setAttribute('aria-activedescendant','aff'+affAt);affM.children[affAt].scrollIntoView({block:'nearest'})};
+const affShow=on=>{affM.hidden=!on;$('affB').setAttribute('aria-expanded',on);if(on){const v=affOpts.indexOf($('fAff').value);[...affM.children].forEach((l,n)=>l.setAttribute('aria-selected',n===v));affM.focus({preventScroll:true});affMove(v)}};
+const affPick=i=>{$('fAff').value=affOpts[i];affShow(false);$('affB').focus({preventScroll:true});draw()};
+$('affB').onmousedown=e=>{if(!affM.hidden)e.preventDefault()};
+$('affB').onclick=()=>affShow(affM.hidden);
+$('affB').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();affShow(true)}};
+affM.onclick=e=>{const l=e.target.closest('li');if(l)affPick(+l.dataset.i)};
+affM.onmousemove=e=>{const l=e.target.closest('li');if(l&&+l.dataset.i!==affAt)affMove(+l.dataset.i)};
+affM.onblur=e=>{if(e.relatedTarget!==$('affB'))affShow(false)};
+affM.onkeydown=e=>{const k=e.key,to={ArrowDown:affAt+1,ArrowUp:affAt-1,Home:0,End:affOpts.length-1}[k];
+ if(to!==undefined){e.preventDefault();affMove(to)}
+ else if(k==='Enter'||k===' '){e.preventDefault();affPick(affAt)}
+ else if(k==='Escape'){affShow(false);$('affB').focus({preventScroll:true})}
+ else if(k.length===1&&!e.metaKey&&!e.ctrlKey){clearTimeout(affT);affT=setTimeout(()=>affKey='',600);affKey+=k.toLowerCase();const n=affOpts.findIndex(a=>a.toLowerCase().startsWith(affKey));if(n>0)affMove(n)}};
 $('clearF').onclick=()=>{for(const i of['fSec','fAff','fRank','fTier','fShow'])$(i).value='';draw()};
 $('selAll').onclick=()=>{const f=filt(),L=G.filter(g=>match(g,f)&&eligible(g)&&!sel.has(g.id));L.forEach(g=>sel.add(g.id));draw();toast(`${pl(L.length,'glyph')} added to your selection.`)};
 $('mSel').onclick=()=>{mode=mode==='sel'?'view':'sel';draw();toast(mode==='sel'?'Tap glyphs to select them.':'Tap a glyph to see its details.')};
