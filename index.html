@@ -47,8 +47,8 @@ header{background:var(--panel);box-shadow:var(--sh);padding:14px 0;margin-bottom
 .t img{position:absolute;width:26%;height:26%;object-fit:contain}
 .t .a{left:4%;top:4%}.t .b{right:4%;top:4%}.t .c{left:4%;bottom:4%}.t .d{right:4%;bottom:4%}
 .t .gem{left:23%;top:23%;width:54%;height:54%}
-.t .bd{z-index:3;position:absolute;left:50%;top:-5px;transform:translateX(-50%);display:flex;gap:1px;background:#101820;border-radius:9px;padding:1px 4px;height:18px}
-.bd svg{width:13px;height:16px}
+.t .bd{position:absolute;inset:24% 10%;z-index:3;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000)}
+.bd svg{flex:0 1 45%;height:72%}.bd svg:only-child{flex-basis:65%;height:100%}.t.mk .gem{opacity:.45}
 .t.sel{outline:2px solid var(--ok);outline-offset:0}
 .t.sel::after{z-index:2;content:"";position:absolute;inset:1.5px;background:rgba(30,130,60,.45)}
 .t.new{box-shadow:0 0 0 3px #fff}
@@ -163,7 +163,7 @@ const badges=g=>{const b=[g.lock&&'lock',g.eq&&'eq',g.load&&'load',BEST.has(g.id
 const say=g=>`${g.s} glyph, ${g.aff.map(a=>`${a[0]} rank ${a[1]}`).join(', ')}, ${g.s} +${g.roll}, ${[hard(g),BEST.has(g.id)&&'best copy',sel.has(g.id)&&'selected'].filter(Boolean).join(', ')||'eligible'}`;
 const art=g=>`<span class="in"></span><img class="a" src="${ICONS[g.aff[0][0]]}" alt=""><img class="b" src="${ICONS[g.aff[1][0]]}" alt="">${gem(g.s)}${statIc(g.s,'c')}<img class="d" src="${CURSES[g.curse[0]]}" alt="">`;
 const cvars=g=>`--tl:var(--g${g.aff[0][1]});--tr:var(--g${g.aff[1][1]});--bl:var(--g${g.tier});--br:var(--g${g.curse[1]})`;
-const tile=g=>`<button class="t${sel.has(g.id)?' sel':''}${fresh===g.id?' new':''}" id="g${g.id}" data-g="${g.id}" style="${cvars(g)}" aria-label="${say(g)}"${mode==='sel'?` aria-pressed="${sel.has(g.id)}"`:''}>${art(g)}${badges(g)}</button>`;
+const tile=g=>`<button class="t${sel.has(g.id)?' sel':''}${fresh===g.id?' new':''}${hard(g)||BEST.has(g.id)?' mk':''}" id="g${g.id}" data-g="${g.id}" style="${cvars(g)}" aria-label="${say(g)}"${mode==='sel'?` aria-pressed="${sel.has(g.id)}"`:''}>${art(g)}${badges(g)}</button>`;
 const pic=g=>`<span class="t" style="${cvars(g)}">${art(g)}</span>`;
 const attrs=g=>`<div class="at"><div>${statIc(g.s)}${g.s}: <b class="r${g.tier}">+${g.roll}</b></div>${g.aff.map(a=>`<div><img src="${ICONS[a[0]]}" alt="">${a[0]}: <b class="r${a[1]}">+${a[1]}</b></div>`).join('')}<div><img src="${CURSES[g.curse[0]]}" alt="">${g.curse[0]} Curse: <b class="r${g.curse[1]}">${g.curse[1]}</b></div></div>`;
 const toast=m=>{$('toast').textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3500)};
