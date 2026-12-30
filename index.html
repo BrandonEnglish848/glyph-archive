@@ -19,7 +19,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .blue{background:var(--blue)}.red{background:#c0392b}
 select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
-label span,#affL{display:block;font-size:14px;color:var(--dim);margin-bottom:3px}
+label span,.pick>span{display:block;font-size:14px;color:var(--dim);margin-bottom:3px}
 h1{font-size:24px;line-height:1.2;margin:0;font-weight:700}h2{font-size:18px;margin:0;font-weight:700}p{margin:0}
 .dim{color:var(--dim);font-size:14px}
 header{background:var(--panel);box-shadow:var(--sh);padding:14px 0;margin-bottom:4px}
@@ -77,10 +77,12 @@ dialog::backdrop{background:rgba(8,14,20,.75)}
 .why{margin:14px 0;padding:0;list-style:none;display:grid;gap:6px}.why li{background:var(--bg);border-radius:8px;padding:8px 12px;font-size:15px}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.chk input{width:22px;height:22px;flex:none}
 summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:-6px 0}summary::-webkit-details-marker{display:none}#fOn{margin-left:auto;margin-right:12px}details[open]>summary .chev{transform:rotate(90deg)}
-.aff{position:relative}#affB{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);box-shadow:none;padding:0 8px;font-weight:inherit;text-align:left;white-space:nowrap}
-#affB b{flex:1;font-weight:inherit;overflow:hidden;text-overflow:ellipsis}#affB svg{flex:none}.aff img,#affM i{width:22px;height:22px;object-fit:contain;flex:none}
-#affM{position:absolute;right:0;top:calc(100% + 4px);z-index:6;width:max(100%,230px);max-height:310px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
-#affM:focus-visible{outline:none}#affM li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:6px;cursor:pointer}#affM li.on{background:var(--btn)}#affM li[aria-selected=true]{background:var(--blue);font-weight:700}#affM li.on[aria-selected=true]{outline:2px solid #fff;outline-offset:-2px}
+.pick{position:relative}.pick>button{width:100%;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);box-shadow:none;padding:0 10px;font-weight:inherit;text-align:left;white-space:nowrap}
+.pick b{flex:1;font-weight:inherit;overflow:hidden;text-overflow:ellipsis}.pick svg{flex:none}.pick img,.pick i{width:22px;height:22px;object-fit:contain;flex:none}
+.pick ul{position:absolute;left:0;top:calc(100% + 4px);z-index:6;width:max(100%,230px);max-height:310px;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.5);outline:none}
+#fAffM,#fTierM{left:auto;right:0}.pick li{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:6px;cursor:pointer}.pick li.on{background:rgba(255,255,255,.07)}.pick li[aria-selected=true]{box-shadow:inset 0 0 0 2px var(--blue);font-weight:700}
+.filters .r1,.filters .r2,.filters .r3,.filters .r4{font-weight:700}
+.filters select{appearance:none;padding:0 26px 0 10px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='8'%3E%3Cpath d='m1 1 4.5 5L10 1' fill='none' stroke='%23ecf0f1' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center}
 [hidden]{display:none!important}
 #tray .row>*{flex:1 1 auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -93,10 +95,10 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
  <details class="panel" id="filters" open>
   <summary><h2>Filters</h2><span class="dim" id="fOn"></span><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary>
   <div class="filters">
-   <label><span>Section</span><select id="fSec"><option value="">All sections</option></select></label>
-   <div class="aff"><span id="affL">Affix</span><button id="affB" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="affL affB"></button><ul id="affM" role="listbox" tabindex="-1" aria-labelledby="affL" hidden></ul><select id="fAff" hidden><option value="">Any affix</option></select></div>
+   <div class="pick" id="fSecP"><span id="fSecL">Section</span><button id="fSecB" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fSecL fSecB"></button><ul id="fSecM" role="listbox" tabindex="-1" aria-labelledby="fSecL" hidden></ul><select id="fSec" hidden><option value="">All sections</option></select></div>
+   <div class="pick" id="fAffP"><span id="fAffL">Affix</span><button id="fAffB" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fAffL fAffB"></button><ul id="fAffM" role="listbox" tabindex="-1" aria-labelledby="fAffL" hidden></ul><select id="fAff" hidden><option value="">Any affix</option></select></div>
    <label><span>Affix rank</span><select id="fRank"><option value="">Any rank</option><option value="1-1">Rank 1 only</option><option value="1-2">Rank 2 or lower</option><option value="2-3">Rank 2 or higher</option><option value="3-3">Rank 3</option></select></label>
-   <label><span>Stat tier</span><select id="fTier"><option value="">Any tier</option></select></label>
+   <div class="pick" id="fTierP"><span id="fTierL">Stat tier</span><button id="fTierB" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fTierL fTierB"></button><ul id="fTierM" role="listbox" tabindex="-1" aria-labelledby="fTierL" hidden></ul><select id="fTier" hidden><option value="">Any tier</option></select></div>
    <label><span>Show</span><select id="fShow"><option value="">Everything</option><option value="free">Eligible</option><option value="prot">Protected</option><option value="sel">Selected</option></select></label>
   </div>
   <div class="row" style="margin-top:12px"><p id="fInfo" aria-live="polite"></p><div class="row"><button id="clearF">Clear filters</button><button id="selAll" class="blue"></button></div></div>
@@ -137,7 +139,7 @@ const make=s=>{const a=pick(POOL[s]);let b=pick(POOL[s]);while(b===a)b=pick(POOL
  return{id:++uid,s,aff:[[a,r()],[b,r()]],tier:t,roll:t*10+Math.floor(rnd()*10),curse:[pick(Object.keys(CURSES)),r()]}};
 const inSec=s=>G.filter(g=>g.s===s), slots=s=>12+exp[s]*12, cost=s=>Math.round((100+200*exp[s]/19)/10)*10, fmt=n=>n.toLocaleString('en-US'), pl=(n,w)=>`${fmt(n)} ${n===1?w:w==='best copy'?'best copies':w+'s'}`;
 const hard=g=>g.lock?'locked':g.eq?'equipped':g.load?`used in ${g.load}`:'';
-let BEST=new Map();
+let BEST=new Map(),PICKS=[];
 function calcBest(){BEST=new Map();const top={};
  for(const g of G)for(const[a,r]of g.aff){const k=g.s+a,t=top[k];if(!t||r>t.r||(r===t.r&&g.roll>t.g.roll))top[k]={g,r,a}}
  for(const{g,a}of Object.values(top))BEST.set(g.id,[...(BEST.get(g.id)||[]),a])}
@@ -158,7 +160,7 @@ const attrs=g=>`<div class="at"><div>${statIc(g.s)}${g.s}: <b class="r${g.tier}"
 const toast=m=>{$('toast').textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3500)};
 function draw(){
  const foc=document.activeElement?.id;calcBest();const f=filt(),on=active(f),M=G.filter(g=>match(g,f)),E=M.filter(eligible),todo=E.filter(g=>!sel.has(g.id));
- $('gems').textContent=fmt(gems);$('affB').innerHTML=`${f.a?`<img src="${ICONS[f.a]}" alt="">`:''}<b>${f.a||'Any affix'}</b><svg width="11" height="8" viewBox="0 0 11 8" aria-hidden="true"><path d="m1 1 4.5 5L10 1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;const used=Object.values(f).filter(Boolean).length;$('fOn').textContent=used?`${used} active`:'';
+ $('gems').textContent=fmt(gems);PICKS.forEach(p=>p.sync());const used=Object.values(f).filter(Boolean).length;$('fOn').textContent=used?`${used} active`:'';
  $('fInfo').innerHTML=on?`<b>${pl(M.length,'glyph')} shown.</b> <span class="dim">${fmt(M.length-E.length)} protected. Filtering never selects.</span>`:`<b>${pl(G.length,'glyph')} stored.</b> <span class="dim">Set a filter to find glyphs. It only changes what you see.</span>`;
  $('selAll').textContent=!on?'Select all matches':E.length&&!todo.length?'All eligible matches selected':`Select all ${pl(E.length,'eligible match').replace('matchs','matches')}`;
  $('selAll').disabled=!on||!todo.length;$('clearF').disabled=!on;
@@ -200,24 +202,20 @@ function start(){seed=20261;uid=0;G=[];sel=new Set;exp={Power:2,Weaponry:0,Speed
 $('fSec').insertAdjacentHTML('beforeend',SECS.map(s=>`<option>${s}</option>`).join(''));$('dSec').insertAdjacentHTML('beforeend',SECS.map(s=>`<option>${s}</option>`).join(''));
 $('fAff').insertAdjacentHTML('beforeend',AFF.map(s=>`<option>${s}</option>`).join(''));$('fTier').insertAdjacentHTML('beforeend',TIERS.slice(1).map((t,i)=>`<option value="${i+1}">${t}</option>`).join(''));
 $('key').innerHTML=[['lock','Locked'],['eq','Equipped'],['load','In a loadout'],['best','Best copy']].map(([k,n])=>`<span>${BADGE[k]}${n}</span>`).join('');
+// Phones can't show pictures or colors in a native dropdown, so these filters use their own menu.
+const picker=(id,icon,cls)=>{const sel=$(id),btn=$(id+'B'),menu=$(id+'M'),O=[...sel.options],face=(o,pad)=>`${icon&&o.value?`<img src="${icon(o.value)}" alt="">`:pad&&icon?'<i></i>':''}<b class="${cls&&o.value?cls(o.value):''}">${o.text}</b>`;let at=0;
+ menu.innerHTML=O.map((o,i)=>`<li role="option" id="${id}${i}" data-i="${i}">${face(o,true)}</li>`).join('');
+ const move=i=>{at=Math.max(0,Math.min(O.length-1,i));[...menu.children].forEach((l,n)=>l.classList.toggle('on',n===at));menu.setAttribute('aria-activedescendant',id+at);menu.children[at].scrollIntoView({block:'nearest'})};
+ const show=on=>{menu.hidden=!on;btn.setAttribute('aria-expanded',on);if(on){[...menu.children].forEach((l,n)=>l.setAttribute('aria-selected',n===sel.selectedIndex));menu.focus({preventScroll:true});move(sel.selectedIndex)}};
+ const choose=i=>{sel.selectedIndex=i;show(false);btn.focus({preventScroll:true});sel.onchange()};
+ btn.onmousedown=e=>{if(!menu.hidden)e.preventDefault()};btn.onclick=()=>show(menu.hidden);
+ menu.onclick=e=>{const l=e.target.closest('li');if(l)choose(+l.dataset.i)};
+ menu.onblur=e=>{if(e.relatedTarget!==btn)show(false)};
+ menu.onkeydown=e=>{const k=e.key;if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();move(at+(k==='ArrowDown'?1:-1))}else if(k==='Enter'||k===' '){e.preventDefault();choose(at)}else if(k==='Escape'){show(false);btn.focus({preventScroll:true})}};
+ return{sync(){btn.innerHTML=face(O[sel.selectedIndex])+'<svg width="11" height="8" viewBox="0 0 11 8" aria-hidden="true"><path d="m1 1 4.5 5L10 1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'}}};
+PICKS=[picker('fSec',v=>GEMS[v]),picker('fAff',v=>ICONS[v]),picker('fTier',null,v=>'r'+v)];
 const byId=i=>G.find(g=>g.id===+i);
 for(const i of['fSec','fAff','fRank','fTier','fShow','auto'])$(i).onchange=()=>{const s=$('fSec').value;if(i==='fSec'&&s)open[s]=true;draw()};
-const affOpts=['',...AFF],affM=$('affM');let affAt=0,affKey='',affT=0;
-$('affM').innerHTML=affOpts.map((a,i)=>`<li role="option" id="aff${i}" data-i="${i}">${a?`<img src="${ICONS[a]}" alt="">`:'<i></i>'}${a||'Any affix'}</li>`).join('');
-const affMove=i=>{affAt=Math.max(0,Math.min(affOpts.length-1,i));[...affM.children].forEach((l,n)=>l.classList.toggle('on',n===affAt));affM.setAttribute('aria-activedescendant','aff'+affAt);affM.children[affAt].scrollIntoView({block:'nearest'})};
-const affShow=on=>{affM.hidden=!on;$('affB').setAttribute('aria-expanded',on);if(on){const v=affOpts.indexOf($('fAff').value);[...affM.children].forEach((l,n)=>l.setAttribute('aria-selected',n===v));affM.focus({preventScroll:true});affMove(v)}};
-const affPick=i=>{$('fAff').value=affOpts[i];affShow(false);$('affB').focus({preventScroll:true});draw()};
-$('affB').onmousedown=e=>{if(!affM.hidden)e.preventDefault()};
-$('affB').onclick=()=>affShow(affM.hidden);
-$('affB').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();affShow(true)}};
-affM.onclick=e=>{const l=e.target.closest('li');if(l)affPick(+l.dataset.i)};
-affM.onmousemove=e=>{const l=e.target.closest('li');if(l&&+l.dataset.i!==affAt)affMove(+l.dataset.i)};
-affM.onblur=e=>{if(e.relatedTarget!==$('affB'))affShow(false)};
-affM.onkeydown=e=>{const k=e.key,to={ArrowDown:affAt+1,ArrowUp:affAt-1,Home:0,End:affOpts.length-1}[k];
- if(to!==undefined){e.preventDefault();affMove(to)}
- else if(k==='Enter'||k===' '){e.preventDefault();affPick(affAt)}
- else if(k==='Escape'){affShow(false);$('affB').focus({preventScroll:true})}
- else if(k.length===1&&!e.metaKey&&!e.ctrlKey){clearTimeout(affT);affT=setTimeout(()=>affKey='',600);affKey+=k.toLowerCase();const n=affOpts.findIndex(a=>a.toLowerCase().startsWith(affKey));if(n>0)affMove(n)}};
 $('clearF').onclick=()=>{for(const i of['fSec','fAff','fRank','fTier','fShow'])$(i).value='';draw()};
 $('selAll').onclick=()=>{const f=filt(),L=G.filter(g=>match(g,f)&&eligible(g)&&!sel.has(g.id));L.forEach(g=>sel.add(g.id));draw();toast(`${pl(L.length,'glyph')} added to your selection.`)};
 $('mSel').onclick=()=>{mode=mode==='sel'?'view':'sel';draw();toast(mode==='sel'?'Tap glyphs to select them.':'Tap a glyph to see its details.')};
