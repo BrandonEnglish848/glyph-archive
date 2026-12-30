@@ -101,9 +101,9 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
   <button id="mSel" class="sw" role="switch" aria-checked="false"><span>Select Mode</span><i></i></button></div>
  <div id="secs"></div>
 </main><aside>
- <section class="panel"><h2>What's protected</h2><ul class="why">
+ <details class="panel" id="prot" open><summary><h2>What's protected</h2><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary><ul class="why">
   <li><b>Locked, equipped or in a loadout:</b> can't be selected.</li>
-  <li><b>Best copy:</b> your highest rank of an affix in that section, with ties going to the higher stat roll. "Select all" skips it. You can still pick it by hand, and the review warns you.</li></ul></section>
+  <li><b>Best copy:</b> your highest rank of an affix in that section, with ties going to the higher stat roll. "Select all" skips it. You can still pick it by hand, and the review warns you.</li></ul></details>
  <details class="panel" id="sim" open><summary><h2>Simulate a Glyph drop</h2><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary><p class="dim">See where a new glyph goes. Auto-salvage runs before anything is stored.</p>
   <label style="display:block;margin-top:10px"><span>Auto-salvage</span><select id="auto"><option value="0">Off</option><option value="2" selected>Salvage if no affix is Rank 2+</option><option value="3">Salvage if no affix is Rank 3</option></select></label>
   <label style="display:block;margin-top:10px"><span>Glyph type</span><select id="dSec"><option value="">Random</option></select></label>
