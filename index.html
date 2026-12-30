@@ -122,7 +122,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;max-height:340px
  </details>
  <details class="panel" id="jsonV" open><summary><h2>Json Viewer</h2><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary>
   <details class="sub" id="jStore"><summary><h3>Glyph Storage</h3><span class="dim" id="jStoreN"></span><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary><pre id="jStoreT" tabindex="0"></pre></details>
-  <details class="sub" id="jMin"><summary><h3>Minified Glyph Storage</h3><span class="dim" id="jMinN"></span><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary><pre id="jMinT" tabindex="0"></pre></details>
+  <details class="sub" id="jMin"><summary><h3>Minified Glyph Storage</h3><span class="dim" id="jMinN"></span><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary><p class="dim" id="jMinK" style="margin-bottom:8px"></p><pre id="jMinT" tabindex="0"></pre></details>
   <details class="sub" id="jSel"><summary><h3>Selected Glyphs</h3><span class="dim" id="jSelN"></span><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary><pre id="jSelT" tabindex="0"></pre></details>
  </details>
 </aside></div>
@@ -189,7 +189,10 @@ function draw(){
  if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true})}
 const record=g=>({id:g.id,type:g.s,stat:{value:g.roll,tier:TIERS[g.tier]},affixes:g.aff.map(([name,rank])=>({name,rank})),curse:{name:g.curse[0],rank:g.curse[1]},locked:!!g.lock,equipped:!!g.eq,loadout:g.load||null});
 const pretty=o=>JSON.stringify(o,null,2);
-function json(){const S=G.filter(g=>sel.has(g.id)),store={slotsPerExpansion:12,maxExpansions:20,sections:Object.fromEntries(SECS.map(s=>{const L=inSec(s);return[s,{expansions:exp[s],capacity:slots(s),used:L.length,glyphs:L.map(record)}]}))},tiny=JSON.stringify(store);$('jMinN').textContent=`${(tiny.length/1000).toFixed(1)} KB`;$('jStoreN').textContent=`${fmt(G.length)} / ${fmt(SECS.reduce((n,s)=>n+slots(s),0))}`;$('jSelN').textContent=fmt(S.length);
+const SHORT={slotsPerExpansion:'p',maxExpansions:'m',sections:'s',expansions:'x',capacity:'c',used:'u',glyphs:'g',id:'i',type:'t',stat:'st',value:'v',tier:'q',affixes:'a',name:'n',rank:'r',curse:'k',locked:'l',equipped:'e',loadout:'o'};
+const shorten=v=>Array.isArray(v)?v.map(shorten):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[SHORT[k]||k,shorten(x)])):v;
+$('jMinK').textContent='Key: '+Object.entries(SHORT).map(([k,x])=>`${x} = ${k}`).join(', ');
+function json(){const S=G.filter(g=>sel.has(g.id)),store={slotsPerExpansion:12,maxExpansions:20,sections:Object.fromEntries(SECS.map(s=>{const L=inSec(s);return[s,{expansions:exp[s],capacity:slots(s),used:L.length,glyphs:L.map(record)}]}))},tiny=JSON.stringify(shorten(store));$('jMinN').textContent=`${(tiny.length/1000).toFixed(1)} KB`;$('jStoreN').textContent=`${fmt(G.length)} / ${fmt(SECS.reduce((n,s)=>n+slots(s),0))}`;$('jSelN').textContent=fmt(S.length);
  const put=(i,make)=>{if(!$(i).open)return;const t=make(),e=$(i+'T');if(e.textContent!==t)e.textContent=t};
  put('jStore',()=>pretty(store));put('jMin',()=>tiny);
  put('jSel',()=>pretty({count:S.length,glyphs:S.map(g=>({...record(g),bestCopyFor:BEST.get(g.id)||[]}))}))}
