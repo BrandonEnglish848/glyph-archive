@@ -190,8 +190,10 @@ function draw(){
 const record=g=>({id:g.id,type:g.s,stat:{value:g.roll,tier:TIERS[g.tier]},affixes:g.aff.map(([name,rank])=>({name,rank})),curse:{name:g.curse[0],rank:g.curse[1]},locked:!!g.lock,equipped:!!g.eq,loadout:g.load||null});
 const pretty=o=>JSON.stringify(o,null,2);
 const SHORT={slotsPerExpansion:'p',maxExpansions:'m',sections:'s',expansions:'x',capacity:'c',used:'u',glyphs:'g',id:'i',type:'t',stat:'st',value:'v',tier:'q',affixes:'a',name:'n',rank:'r',curse:'k',locked:'l',equipped:'e',loadout:'o'};
-const shorten=v=>Array.isArray(v)?v.map(shorten):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[SHORT[k]||k,shorten(x)])):v;
-$('jMinK').textContent='Key: '+Object.entries(SHORT).map(([k,x])=>`${x} = ${k}`).join(', ');
+const TIER_SHORT={Uncommon:'U',Rare:'R',Epic:'E',Legendary:'L'};
+const AFFIX_SHORT={'Ability Master':'AM',Adrenaline:'Ad',Bloodlust:'Bl','Blunt Force':'BF',Bountiful:'Bo','Emergency Rescue':'ER',Fortitude:'Fo',Haste:'Ha','Heavy Armor':'HA',Hexed:'He',Juggernaut:'Ju',Merciless:'Me',Precision:'Pr','Preemptive Strike':'PS',Tenacity:'Te',Vengeance:'Ve'};
+const shorten=(v,key)=>Array.isArray(v)?v.map(x=>shorten(x,key)):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[SHORT[k]||k,k==='tier'?TIER_SHORT[x]:k==='name'&&key==='affixes'?AFFIX_SHORT[x]:shorten(x,k)])):v;
+$('jMinK').innerHTML=[['Fields',SHORT],['Tiers',TIER_SHORT],['Affixes',AFFIX_SHORT]].map(([t,m])=>`<b>${t}:</b> ${Object.entries(m).map(([k,x])=>`${x} = ${k}`).join(', ')}`).join('<br>');
 function json(){const S=G.filter(g=>sel.has(g.id)),store={slotsPerExpansion:12,maxExpansions:20,sections:Object.fromEntries(SECS.map(s=>{const L=inSec(s);return[s,{expansions:exp[s],capacity:slots(s),used:L.length,glyphs:L.map(record)}]}))},tiny=JSON.stringify(shorten(store));$('jMinN').textContent=`${(tiny.length/1000).toFixed(1)} KB`;$('jStoreN').textContent=`${fmt(G.length)} / ${fmt(SECS.reduce((n,s)=>n+slots(s),0))}`;$('jSelN').textContent=fmt(S.length);
  const put=(i,make)=>{if(!$(i).open)return;const t=make(),e=$(i+'T');if(e.textContent!==t)e.textContent=t};
  put('jStore',()=>pretty(store));put('jMin',()=>tiny);
