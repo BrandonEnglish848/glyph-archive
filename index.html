@@ -32,7 +32,8 @@ header{background:var(--panel);box-shadow:var(--sh);padding:14px 0;margin-bottom
 .panel{background:var(--panel);border-radius:10px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
 .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.seg{display:inline-flex;background:var(--bg);border-radius:8px}.seg button{background:none;box-shadow:none}.seg button[aria-pressed=true]{background:var(--blue)}
+.sw{display:flex;align-items:center;gap:10px;background:none;box-shadow:none;padding:8px 0}.sw i{width:46px;height:26px;border-radius:13px;background:#666;position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.sw[aria-checked=true] i{background:var(--g1)}.sw[aria-checked=true] i::after{left:23px}
+@media(prefers-reduced-motion:reduce){.sw i::after{transition:none}}
 .sec{padding:0;overflow:hidden}
 .sh{width:100%;display:flex;align-items:center;gap:12px;background:none;box-shadow:none;border-radius:0;padding:10px 14px;text-align:left}
 .sh .gem{width:32px;height:36px;object-fit:contain;flex:none}.sh b{font-size:18px;font-weight:700}.sh .n{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
@@ -96,9 +97,12 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
   <div class="row" style="margin-top:12px"><p id="fInfo" aria-live="polite"></p><div class="row"><button id="clearF">Clear filters</button><button id="selAll" class="blue"></button></div></div>
  </section>
  <div class="row" style="margin-bottom:12px"><div class="key" id="key"></div>
-  <div class="seg" role="group" aria-label="What tapping a glyph does"><button id="mView">Tap to view</button><button id="mSel">Tap to select</button></div></div>
+  <button id="mSel" class="sw" role="switch" aria-checked="false"><span>Select Mode</span><i></i></button></div>
  <div id="secs"></div>
 </main><aside>
+ <section class="panel"><h2>What's protected</h2><ul class="why">
+  <li><b>Locked, equipped or in a loadout:</b> can't be selected.</li>
+  <li><b>Best copy:</b> your highest rank of an affix in that section, with ties going to the higher stat roll. "Select all" skips it. You can still pick it by hand, and the review warns you.</li></ul></section>
  <details class="panel" id="sim" open><summary><h2>Simulate a Glyph drop</h2><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.5"/></svg></summary><p class="dim">See where a new glyph goes. Auto-salvage runs before anything is stored.</p>
   <label style="display:block;margin-top:10px"><span>Auto-salvage</span><select id="auto"><option value="0">Off</option><option value="2" selected>Salvage if no affix is Rank 2+</option><option value="3">Salvage if no affix is Rank 3</option></select></label>
   <label style="display:block;margin-top:10px"><span>Glyph type</span><select id="dSec"><option value="">Random</option></select></label>
@@ -106,9 +110,6 @@ summary{list-style:none;cursor:pointer;display:flex;justify-content:space-betwee
   <button id="drop" class="blue" style="width:100%;margin-bottom:8px">Drop a glyph</button>
   <div class="stackb"><button id="fillS">Fill all sections</button><button id="fillI">Fill inventory</button></div>
  </details>
- <section class="panel"><h2>What's protected</h2><ul class="why">
-  <li><b>Locked, equipped or in a loadout:</b> can't be selected.</li>
-  <li><b>Best copy:</b> your highest rank of an affix in that section, with ties going to the higher stat roll. "Select all" skips it. You can still pick it by hand, and the review warns you.</li></ul></section>
 </aside></div>
 <div id="tray" hidden><div class="wrap row"><div><b id="tN"></b><div class="dim" id="tD"></div></div><div class="row"><button id="tClear">Clear</button><button id="tRev" class="red">Review &amp; Salvage</button></div></div></div>
 <div id="toast" role="status"></div>
@@ -156,7 +157,7 @@ function draw(){
  $('fInfo').innerHTML=on?`<b>${pl(M.length,'glyph')} shown.</b> <span class="dim">${fmt(M.length-E.length)} protected. Filtering never selects.</span>`:`<b>${pl(G.length,'glyph')} stored.</b> <span class="dim">Set a filter to find glyphs. It only changes what you see.</span>`;
  $('selAll').textContent=!on?'Select all matches':E.length&&!todo.length?'All eligible matches selected':`Select all ${pl(E.length,'eligible match').replace('matchs','matches')}`;
  $('selAll').disabled=!on||!todo.length;$('clearF').disabled=!on;
- $('mView').setAttribute('aria-pressed',mode==='view');$('mSel').setAttribute('aria-pressed',mode==='sel');
+ $('mSel').setAttribute('aria-checked',mode==='sel');
  $('secs').innerHTML=SECS.filter(s=>!f.s||f.s===s).map(s=>{const L=inSec(s),c=slots(s),left=c-L.length,m=L.filter(g=>match(g,f)),o=open[s],n=L.filter(g=>sel.has(g.id)).length;
   return `<section class="panel sec ${left<=0?'full':left<=3?'near':''}"><button class="sh" id="h${s}" data-s="${s}" aria-expanded="${o}">${gem(s)}<span><b>${s}</b><br><span class="dim">${[on&&`${m.length} shown`,n&&`${n} selected`].filter(Boolean).join(' · ')||(left<=0?'Full':`${left} free`)}</span></span><span class="n">${L.length} / ${c}</span><svg class="chev" width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="m2 2 7 6-7 6" fill="none" stroke="#fff" stroke-width="2.500"/></svg></button><div class="bar"><i style="width:${Math.min(100,L.length/c*100)}%"></i></div>
   ${o?`<div class="sb"><div class="grid">${m.map(tile).join('')}${on?'':'<span class="slot"></span>'.repeat(Math.max(0,left))}</div>${on&&!m.length?'<p class="dim" style="margin-bottom:12px">No glyphs here match your filters.</p>':''}
@@ -198,7 +199,7 @@ const byId=i=>G.find(g=>g.id===+i);
 for(const i of['fSec','fAff','fRank','fTier','fShow','auto'])$(i).onchange=()=>{const s=$('fSec').value;if(i==='fSec'&&s)open[s]=true;draw()};
 $('clearF').onclick=()=>{for(const i of['fSec','fAff','fRank','fTier','fShow'])$(i).value='';draw()};
 $('selAll').onclick=()=>{const f=filt(),L=G.filter(g=>match(g,f)&&eligible(g)&&!sel.has(g.id));L.forEach(g=>sel.add(g.id));draw();toast(`${pl(L.length,'glyph')} added to your selection.`)};
-$('mView').onclick=()=>{mode='view';draw()};$('mSel').onclick=()=>{mode='sel';draw()};
+$('mSel').onclick=()=>{mode=mode==='sel'?'view':'sel';draw();toast(mode==='sel'?'Tap glyphs to select them.':'Tap a glyph to see its details.')};
 $('secs').onclick=e=>{const t=e.target.closest('button');if(!t)return;const{g,s,x}=t.dataset;
  if(g)mode==='sel'?toggle(byId(g)):detail(byId(g));else if(s){open[s]=!open[s];draw()}
  else if(x){const c=cost(x),ok=gems>=c;$('dlg').innerHTML=`<h2>Expand ${x}?</h2><p style="margin:10px 0 16px">${x} grows from ${slots(x)} to ${slots(x)+12} slots for ${c} Gems. ${ok?`You'll have ${fmt(gems-c)} Gems left.`:`You only have ${fmt(gems)} Gems. Add demo Gems at the top of the page.`}</p><div class="stackb"><button data-close>Cancel</button><button class="blue" data-buy="${x}" ${ok?'':'disabled'}>Spend ${c} Gems</button></div>`;$('dlg').showModal()}};
